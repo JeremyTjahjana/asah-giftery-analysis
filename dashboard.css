@@ -1,0 +1,48 @@
+.stApp {background:#f4f9f7;color:#142532}
+header[data-testid=stHeader] {display:none}
+.stMainBlockContainer {padding:1.1rem 4vw 4rem;max-width:1480px}
+.brand,.item {display:flex;align-items:center;gap:12px}
+.brand {font-size:22px;font-weight:750;letter-spacing:-.6px}
+.brand b {background:#008461;color:white;border-radius:9px;padding:0 9px;line-height:36px}
+.brand small {border-left:1px solid #c9d8d5;padding-left:16px;letter-spacing:0;color:#516370;font-size:15px;font-weight:500}
+.st-key-menu {margin-top:-52px;margin-left:auto;width:fit-content!important}
+.st-key-menu button {border:none!important;border-radius:8px!important}
+.st-key-menu button[aria-checked=true] {color:#006d51!important;background:#ddf3ea!important}
+.st-key-saran button,.st-key-urut button {border-radius:24px!important;margin-right:6px!important;font-size:14px}
+button[aria-checked=true] {color:white!important;background:#008461!important}
+.periode,[data-baseweb=input] {border:1px solid #c9d8d5;background:white;border-radius:9px}
+.periode {padding:9px 16px;font-size:14px;white-space:nowrap}
+.kpi {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:4px 0}
+.kpi>div,.daftar {background:white;border:1px solid #dbe6e2;border-radius:12px;box-shadow:0 2px 3px #112a2010}
+.kpi>div {padding:20px 22px;font-size:13px;color:#536676}
+.kpi strong {display:block;color:#122431;font-size:clamp(20px,2vw,30px);margin:5px 0;letter-spacing:-.6px}
+.kpi>div:nth-child(3) strong {color:#008461}
+.kpi small,.daftar th {font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:600;color:#516474}
+.daftar {overflow:auto}
+.daftar table {border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.daftar th,.daftar td {padding:14px 16px;text-align:right;white-space:nowrap;border:0;border-bottom:1px solid #e3ebe9}
+.daftar th {background:#f9fcfb}
+.daftar tr:last-child td {border-bottom:none}
+.daftar tbody tr:hover {background:#f6fbf9}
+.daftar :is(th,td):first-child {text-align:left;white-space:normal;min-width:265px}
+.item small {color:#526573;font-size:12px}
+.item img {flex:none}
+.item details {max-width:290px;color:#526573;font-size:13px}
+.item summary {cursor:pointer;color:#102334;font-size:14px;font-weight:600;list-style:none}
+.item summary:hover {color:#007457;text-decoration:underline}
+.daftar span {padding:4px 10px;border-radius:20px;font-size:13px;font-weight:500}
+.uji {background:#d9f6ea;color:#006447}
+.pantau {background:#fff1c9;color:#845000}
+.evaluasi {background:#ffe1e0;color:#a42b2d}
+.daftar meter {width:58px;margin-right:5px}
+meter::-webkit-meter-bar {background:#e5efeb;border:0}
+meter::-webkit-meter-optimum-value {background:#008461;border-radius:8px}
+@media(max-width:900px) {
+ .st-key-menu {margin:0}
+ .kpi {grid-template-columns:repeat(2,1fr);gap:8px}
+ .kpi>div {padding:12px;font-size:12px}
+ .kpi strong {font-size:18px}
+ .kpi small {font-size:10px}
+ .daftar :is(th,td):first-child {min-width:218px}
+ .daftar td {padding:10px}
+}

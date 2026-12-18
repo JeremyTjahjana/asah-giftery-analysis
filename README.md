@@ -19,12 +19,13 @@ Di Windows PowerShell, aktifkan lingkungan dengan `.venv\Scripts\Activate.ps1`. 
 streamlit run dashboard.py
 ```
 
-Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin seluruh folder proyek saat mengumpulkan tugas. Notebook mandiri memerlukan folder dataset. Dashboard juga mengimpor analisis.py.
+Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin seluruh folder proyek saat mengumpulkan tugas. Notebook mandiri memerlukan folder dataset. Dashboard juga memerlukan analisis.py dan dashboard.css. Cari produk dengan nama atau kode, lalu klik nama untuk membaca judul lengkap Shopee.
 
 ## Sumber dan cara membaca hasil
 
 | CSV | Isi | Penggunaan |
 |---|---|---|
+| katalog | 21 judul produk dan kode lokal | Nama ringkas untuk tabel, pencarian, grafik dan ekspor |
 | pesanan | 1.045 baris item dari Order All | Omzet dan unit dari pesanan selesai, waktu dari pesanan selain batal dan belum bayar |
 | iklan | 11 baris Shopee Ads selama periode penuh | ROAS, Direct ROAS, prioritas pengujian |
 | kunjungan | 13 jam Product Overview pada 18 Desember | Konteks kunjungan |
@@ -32,8 +33,8 @@ Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin se
 
 Data statis sudah diseleksi dan disamarkan. ID pesanan dan varian berupa nomor lokal. Judul produk disingkat dan nama toko menggunakan nama samaran. File asli dan kontak pembeli tidak disertakan. Jaga kerahasiaan data penjualan.
 
-- **Iklan.** K66X memimpin ROAS, sedangkan K67X dan K66X hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko hanya masuk angka gabungan.
-- **Produk.** Bandingkan omzet K67X dengan volume Blue Switch. Pesanan besar dapat mengubah peringkat unit secara tajam.
+- **Iklan.** Keychain Keyboard Fidget Hadiah memimpin ROAS. Produk ini dan Keychain Keyboard Custom Nama hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko hanya masuk angka gabungan.
+- **Produk.** Bandingkan omzet Keychain Keyboard Custom Nama dengan volume Blue Switch. Pesanan besar dapat mengubah peringkat unit secara tajam.
 - **Waktu.** Sabtu pukul 11 merupakan puncak rata-rata pada 29 hari penuh. Ini petunjuk untuk persiapan stok, bukan bukti pengaruh jam iklan.
 
-Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. HPP dan pencairan dana tidak tersedia sehingga hasil tidak mengukur laba bersih. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
+Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
