@@ -173,14 +173,19 @@ if ads:
     rincian = hitung_net(p, a)
     iklan = distribusi(a, rincian)
     median = iklan[["roas", "direct"]].median()
+    biaya_total = a.biaya.sum()
+    jumlah_selesai = p.loc[p.status == "Selesai", "pesanan"].nunique()
+    kartu = [
+        ("Omzet pesanan selesai", rp(rincian.subtotal.sum()), f"{jumlah_selesai} pesanan · sebelum voucher"),
+        ("Total biaya iklan", rp(biaya_total), "Iklan produk dan kampanye toko"),
+        ("GMV iklan", rp(a.gmv.sum()), f"GMV langsung {rp(a.gmv_langsung.sum())}"),
+        ("ROAS gabungan", desimal(a.gmv.sum() / biaya_total) + "×",
+         f"Direct ROAS {desimal(a.gmv_langsung.sum() / biaya_total)}×"),
+    ]
+    st.html('<div class="kpi" aria-label="Ringkasan toko">' + "".join(
+        f"<div><small>{label}</small><strong>{nilai}</strong>{detail}</div>"
+        for label, nilai, detail in kartu) + "</div>")
     panduan()
-    with st.expander("Net semua produk, termasuk produk tanpa iklan sendiri"):
-        semua = katalog.loc[rincian.index, ["nama"]].join(rincian).sort_values("net", ascending=False)
-        st.download_button("Unduh rincian net (CSV)", semua.to_csv().encode("utf-8-sig"), "net.csv", "text/csv")
-        st.html('<div class="daftar"><table><thead><tr>' + kepala("Produk / kode") + kepala("Net estimasi")
-                + "</tr></thead><tbody>" + "".join(
-                    f"<tr><td>{escape(r.nama)} · {escape(k)}</td><td>{laba(r)}</td></tr>"
-                    for k, r in semua.iterrows()) + "</tbody></table></div>")
 elif waktu:
     ringkasan_waktu()
 else:
