@@ -12,15 +12,10 @@ header[data-testid=stHeader] {display:none}
 button[aria-checked=true] {color:white!important;background:#008461!important}
 .periode,[data-baseweb=input] {border:1px solid #c9d8d5;background:white;border-radius:9px}
 .periode {padding:9px 16px;font-size:14px;white-space:nowrap}
-.kpi {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:4px 0}
-.kpi>div,.daftar {background:white;border:1px solid #dbe6e2;border-radius:12px;box-shadow:0 2px 3px #112a2010}
-.kpi>div {padding:20px 22px;font-size:13px;color:#536676}
-.kpi strong {display:block;color:#122431;font-size:clamp(20px,2vw,30px);margin:5px 0;letter-spacing:-.6px}
-.kpi>div:nth-child(3) strong {color:#008461}
-.kpi small,.daftar th {font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:600;color:#516474}
-.daftar {overflow:auto}
+.daftar {overflow:auto;background:white;border:1px solid #dbe6e2;border-radius:12px}
 .daftar table {border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 .daftar th,.daftar td {padding:14px 16px;text-align:right;white-space:nowrap;border:0;border-bottom:1px solid #e3ebe9}
+.daftar th {font-size:11px;color:#516474;text-transform:uppercase}
 .daftar th {background:#f9fcfb}
 .daftar tr:last-child td {border-bottom:none}
 .daftar tbody tr:hover {background:#f6fbf9}
@@ -39,10 +34,6 @@ meter::-webkit-meter-bar {background:#e5efeb;border:0}
 meter::-webkit-meter-optimum-value {background:#008461;border-radius:8px}
 @media(max-width:900px) {
  .st-key-menu {margin:0}
- .kpi {grid-template-columns:repeat(2,1fr);gap:8px}
- .kpi>div {padding:12px;font-size:12px}
- .kpi strong {font-size:18px}
- .kpi small {font-size:10px}
  .daftar :is(th,td):first-child {min-width:218px}
  .daftar td {padding:10px}
 }
@@ -51,7 +42,7 @@ meter::-webkit-meter-optimum-value {background:#008461;border-radius:8px}
 .sedang {color:#895900}
 .rendah {color:#bc3332}
 .daftar th,.daftar td {padding:13px 10px}
-.daftar th {position:relative;font-size:11px;letter-spacing:.35px}
+.daftar th {position:relative;letter-spacing:.35px}
 .bantuan {display:inline-block;margin-left:5px;vertical-align:middle}
 .bantuan summary,.aksi summary {cursor:pointer;list-style:none}
 .bantuan summary {display:grid;place-items:center;width:21px;height:21px;border:1px solid #94aba9;border-radius:50%;font-size:13px}

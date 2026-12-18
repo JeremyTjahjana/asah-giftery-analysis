@@ -73,43 +73,55 @@ def jam_ramai(pesanan):
             hari, waktu, matriks.loc[hari, waktu])
 
 
-def puncak_produk(pesanan):
-    penuh, _ = transaksi_penuh(pesanan)
-    baris = pesanan[pesanan.pesanan.isin(penuh.pesanan)].drop_duplicates(["produk", "pesanan"])
-    hitung = baris.groupby(["produk", baris.tanggal.dt.dayofweek, "jam"]).size()
-    teratas = hitung[hitung == hitung.groupby(level=0).transform("max")]
-    return teratas.rename("frekuensi").reset_index().assign(
-        hari=lambda df: df.tanggal.map(dict(enumerate(HARI))))
+def bagi(total, bobot):
+    """Alokasi proporsional dalam rupiah bulat dengan sisa terbesar."""
+    nilai = bobot * total / bobot.sum()
+    bulat = nilai.astype(int)
+    sisa = int(total - bulat.sum())
+    bulat.loc[(nilai - bulat).nlargest(sisa).index] += 1
+    return bulat
 
 
-def simulasi(iklan, biaya, langkah=10, penurunan=25):
-    """Skenario penjualan langsung per 31 hari. Persentase berbasis GMV langsung."""
-    if not (0 < langkah <= 100 and 0 <= penurunan <= 100):
-        raise ValueError("Persentase skenario tidak valid.")
-    r = iklan.join(biaya, validate="one_to_one")
-    persen = ["platform", "pajak", "hpp", "lain"]
-    angka = r[persen + ["tetap"]]
-    if angka.isna().any().any() or (angka < 0).any().any() or (r[persen] > 100).any().any():
-        raise ValueError("Lengkapi biaya. Gunakan persentase 0–100 dan biaya tetap minimal Rp0.")
-    r["margin"] = 1 - r[persen].sum(axis=1) / 100
-    r["penerimaan"] = (r.gmv_langsung * (1 - (r.platform + r.pajak) / 100)).round().astype(int)
-    r["net"] = (r.gmv_langsung * r.margin - r.biaya - r.tetap).round().astype(int)
-    r["tambahan_roas"] = r.direct * (1 - penurunan / 100)
-    r["uji_pct"] = langkah
-    r["penurunan_pct"] = penurunan
-    r["aksi"] = "Tetap"
-    # Kenaikan diuji dengan respons tambahan yang lebih rendah dari rata-rata.
-    naik = ((r.saran == "Uji naikkan anggaran") & (r.net > 0)
-            & (r.tambahan_roas * r.margin > 1))
-    r.loc[naik, "aksi"] = "Naikkan"
-    # Menghentikan iklan tidak menghilangkan biaya tetap.
-    rugi_variabel = r.gmv_langsung * r.margin < r.biaya
-    r.loc[rugi_variabel, "aksi"] = "Jeda"
-    r["anggaran"] = r.biaya
-    r.loc[naik, "anggaran"] = (r.biaya[naik] * (1 + langkah / 100)).round().astype(int)
-    r.loc[rugi_variabel, "anggaran"] = 0
-    selisih = r.anggaran - r.biaya
-    r["delta_net"] = (selisih * (r.tambahan_roas * r.margin - 1)).round().astype(int)
-    r.loc[rugi_variabel, "delta_net"] = -r.tetap - r.net
-    r["net_uji"] = r.net + r.delta_net
+def hasil_produk(pesanan, iklan):
+    # Kolom voucher berulang per pesanan, sedangkan diskon produk sudah di subtotal.
+    d = pesanan.loc[pesanan.status == "Selesai"].copy()
+    d["awal"] = d.harga_awal * d.jumlah
+    assert (d.awal - d.diskon_penjual == d.subtotal).all()
+    assert d.paket_penjual.eq(0).all() and d.retur.eq(0).all()
+    d["voucher"] = 0
+    d["proses"] = 0
+    for _, grup in d.groupby("pesanan"):
+        assert grup.voucher_penjual.nunique() == 1
+        d.loc[grup.index, "voucher"] = bagi(grup.voucher_penjual.iloc[0], grup.subtotal)
+        d.loc[grup.index, "proses"] = bagi(1250, grup.subtotal)
+    r = d.groupby("produk")[["awal", "diskon_penjual", "subtotal", "voucher", "proses"]].sum()
+    r["dasar"] = r.subtotal - r.voucher
+    r["admin"] = (r.dasar * .09).round().astype(int)
+    r["pph"] = (r.dasar * .005).round().astype(int)
+    r["hpp"] = (r.subtotal * .40).round().astype(int)
+    r["kampanye_toko"] = bagi(iklan.loc["Toko", "biaya"], r.dasar)
+    biaya = iklan.drop(index="Toko").biaya.rename("iklan_produk")
+    r = r.join(biaya, how="outer").fillna(0).astype(int)
+    r["penerimaan"] = r.dasar - r.admin - r.pph - r.proses
+    r["net"] = r.penerimaan - r.hpp - r.kampanye_toko - r.iklan_produk
     return r
+
+
+def distribusi(iklan, rincian):
+    """Pindahkan dana dari iklan dengan Direct ROAS di bawah 1× dan saldo negatif."""
+    r = prioritas(iklan).join(rincian, validate="one_to_one")
+    r["anggaran"] = r.biaya
+    jeda = (r.direct < 1) & (r.net < 0)
+    r.loc[jeda, "anggaran"] = 0
+    dana = int(r.loc[jeda, "biaya"].sum())
+    kandidat = r[(r.saran == "Uji naikkan anggaran") & (r.net > 0)].sort_values(
+        ["direct", "langsung"], ascending=False)
+    for kode, row in kandidat.iterrows():
+        tambahan = min(dana, int(row.biaya * .10))
+        r.loc[kode, "anggaran"] += tambahan
+        dana -= tambahan
+    r["perubahan"] = r.anggaran - r.biaya
+    r["aksi"] = "Tetap"
+    r.loc[jeda, "aksi"] = "Jeda"
+    r.loc[r.perubahan > 0, "aksi"] = "Naikkan"
+    return r.drop(columns="saran").sort_values("perubahan", ascending=False)

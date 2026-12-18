@@ -33,17 +33,21 @@ Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin se
 
 Data statis sudah diseleksi dan disamarkan. ID pesanan dan varian berupa nomor lokal. Judul produk disingkat dan nama toko menggunakan nama samaran. File asli dan kontak pembeli tidak disertakan. Jaga kerahasiaan data penjualan.
 
-- **Iklan.** Keychain Keyboard Fidget Hadiah memimpin ROAS. Produk ini dan Keychain Keyboard Custom Nama hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko hanya masuk angka gabungan.
+- **Iklan.** Keychain Keyboard Fidget Hadiah memimpin ROAS. Produk ini dan Keychain Keyboard Custom Nama hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko dialokasikan menurut porsi penjualan setelah voucher penjual.
 - **Produk.** Bandingkan omzet Keychain Keyboard Custom Nama dengan volume Blue Switch. Pesanan besar dapat mengubah peringkat unit secara tajam.
 - **Waktu.** Sabtu pukul 11 merupakan puncak rata-rata pada 29 hari penuh. Ini petunjuk untuk persiapan stok, bukan bukti pengaruh jam iklan.
 
 Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
 
-## Simulasi laba dan anggaran
+## Dasar net dan pembagian iklan
 
-Buka **Iklan → Ubah biaya, pajak, dan skenario anggaran**. Isi biaya per produk, pilih skenario, lalu klik **Hitung ulang**. Klik angka laba untuk melihat penerimaan setelah potongan. Klik anggaran untuk melihat nominal perubahan dan alasan. Perubahan disimpan selama sesi dan ikut diunduh dalam CSV. Tidak ada perubahan otomatis ke akun seller.
+Gunakan 440 pesanan selesai. Subtotal sudah memuat diskon produk. Voucher penjual Rp667.250 pada 67 pesanan dan biaya proses Rp1.250 per pesanan dibagi proporsional ke item. Voucher Shopee tidak mengurangi pendapatan seller. Biaya iklan toko Rp436.789 dibagi sesuai penjualan setelah voucher, lalu biaya iklan produk dikurangi satu kali. GMV iklan tidak ditambahkan ke omzet. Biaya program atau komisi di luar laporan belum dapat direkonsiliasi.
 
-- Asumsi contoh terhadap GMV langsung adalah platform 10%, pajak efektif 1%, HPP 40%, biaya lain 4% dan biaya tetap Rp0. Ini bukan tarif resmi. Jangan menghitung potongan dua kali.
-- Net adalah simulasi kontribusi penjualan langsung setelah semua biaya yang dimasukkan. Iklan tingkat toko dan penjualan organik terpisah. Laporan ini tidak mengonfirmasi laba bersih aktual.
-- Anggaran uji memakai periode 31 hari. Default menguji kenaikan 10% dengan Direct ROAS tambahan 25% lebih rendah dari historis. Pilih penurunan 0% untuk skenario linear. Uji kenaikan hanya jika kontribusi tambahan positif, laba simulasi positif dan ketiga metrik prioritas mencapai median. Jeda bila GMV langsung setelah biaya variabel belum menutup iklan.
-- Waktu ramai toko dihitung dari 29 hari penuh. Lihat juga kolom Jam ramai di Penjualan produk untuk kombinasi hari dan jam per produk.
+HPP 40% dari subtotal sebelum voucher adalah asumsi pemilik proyek. Admin 9% adalah pendekatan kategori suvenir non-Mall. PPh 22 sebesar 0,5% adalah skenario pemotongan jika berlaku. Estimasi net mengikuti arus penerimaan dan belum membuktikan dana cair aktual. Klik nominal untuk melihat komponen.
+
+- [Syarat layanan Shopee, bagian 19](https://help.shopee.co.id/portal/4/article/71187)
+- [Referensi kategori suvenir](https://risetika.temaninovasi.com/artikel/cara-menghitung-harga-jual-gantungan-kunci)
+- [DJP, pemungutan dan pengecualian PPh 22](https://www.pajak.go.id/id/tentang-pajak/marketplace)
+- [DJP, tanggal pemberlakuan](https://pajak.go.id/id/pengumuman/penundaan-waktu-pemberlakuan-ketentuan-pemungutan-pph-pasal-22-oleh-marketplace)
+
+Distribusi 31 hari menguji jeda saat Direct ROAS di bawah 1× dan net negatif. Dana dipindah ke produk dengan net positif dan tiga metrik minimal median, menurut urutan Direct ROAS dengan batas tambahan 10% per produk. Angka ini batas uji. Data agregat belum menunjukkan titik optimal. Pesanan Bag Charm masih dalam pengiriman, jadi periksa hasil akhirnya dan dampak penjualan lintas produk sebelum menjeda.
