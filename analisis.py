@@ -38,9 +38,9 @@ def prioritas(hasil):
     acuan = produk[["direct", "cvr", "kontribusi"]].median()
     kuat = produk[acuan.index].ge(acuan).all(axis=1)
     lemah = (produk.direct < acuan.direct) & (produk.cvr < acuan.cvr)
-    produk["saran"] = "Pantau"
-    produk.loc[kuat, "saran"] = "Prioritaskan uji"
-    produk.loc[lemah, "saran"] = "Evaluasi"
+    produk["saran"] = "Pertahankan"
+    produk.loc[kuat, "saran"] = "Uji naikkan anggaran"
+    produk.loc[lemah, "saran"] = "Tinjau iklan"
     return produk
 
 

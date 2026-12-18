@@ -46,3 +46,22 @@ meter::-webkit-meter-optimum-value {background:#008461;border-radius:8px}
  .daftar :is(th,td):first-child {min-width:218px}
  .daftar td {padding:10px}
 }
+.acuan {font-size:14px;line-height:1.8;color:#435b63}
+.tinggi {color:#006c4f}
+.sedang {color:#895900}
+.rendah {color:#bc3332}
+.daftar th,.daftar td {padding:13px 10px}
+.daftar th {position:relative;font-size:11px;letter-spacing:.35px}
+.bantuan {display:inline-block;margin-left:5px;vertical-align:middle}
+.bantuan summary,.aksi summary {cursor:pointer;list-style:none}
+.bantuan summary {display:grid;place-items:center;width:21px;height:21px;border:1px solid #94aba9;border-radius:50%;font-size:13px}
+.bantuan[open] summary,.bantuan summary:hover {background:#006c4f;color:white}
+.bantuan div,.aksi div {text-align:left;white-space:normal;font-size:14px;color:#243e42;line-height:1.5;letter-spacing:0;font-weight:400;text-transform:none}
+.bantuan div {position:absolute;top:95%;right:6px;width:225px;padding:12px;background:white;z-index:3;box-shadow:0 3px 14px #17342c24;border:1px solid #c1d6ce;border-radius:9px}
+.daftar th:nth-child(-n+2) .bantuan div {left:5px;right:auto}
+.daftar:has(.bantuan[open]) {min-height:240px}
+.aksi div {width:220px;padding-top:10px}
+.aksi summary {padding:4px 0}
+.daftar summary:focus-visible {outline:2px solid #008461;outline-offset:2px}
+.harian th:last-child .bantuan div {right:5px;left:auto}
+.harian :is(th,td):first-child {min-width:100px}
