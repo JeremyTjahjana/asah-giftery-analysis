@@ -1,0 +1,39 @@
+# Analisis Performa Penjualan dan Efektivitas Iklan Shopee pada UMKM Giftery Art#2
+
+Proyek Data Science Asah dengan data aktual 18 November–18 Desember 2026. Baca [notebook beserta hasilnya](analysis.ipynb) atau buka [dashboard Streamlit](dashboard.py) untuk menjelajahi hasil.
+
+## Menjalankan secara lokal
+
+Gunakan Python 3.12–3.14. Pengujian dilakukan dengan Python 3.14.7. Dari direktori proyek jalankan perintah berikut di Linux atau macOS.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+jupyter notebook analysis.ipynb
+```
+
+Di Windows PowerShell, aktifkan lingkungan dengan `.venv\Scripts\Activate.ps1`. Pilih kernel lingkungan tersebut dan jalankan seluruh sel secara berurutan. Untuk dashboard, jalankan perintah berikut dalam terminal dengan lingkungan yang sama.
+
+```bash
+streamlit run dashboard.py
+```
+
+Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin seluruh folder proyek saat mengumpulkan tugas. Notebook mandiri memerlukan folder dataset. Dashboard juga mengimpor analisis.py.
+
+## Sumber dan cara membaca hasil
+
+| CSV | Isi | Penggunaan |
+|---|---|---|
+| pesanan | 1.045 baris item dari Order All | Omzet dan unit dari pesanan selesai, waktu dari pesanan selain batal dan belum bayar |
+| iklan | 11 baris Shopee Ads selama periode penuh | ROAS, Direct ROAS, prioritas pengujian |
+| kunjungan | 13 jam Product Overview pada 18 Desember | Konteks kunjungan |
+| toko | 3 ringkasan Shop Statistics pada 18 Desember | Perbedaan kategori pesanan |
+
+Data statis sudah diseleksi dan disamarkan. ID pesanan dan varian berupa nomor lokal. Judul produk disingkat dan nama toko menggunakan nama samaran. File asli dan kontak pembeli tidak disertakan. Jaga kerahasiaan data penjualan.
+
+- **Iklan.** K66X memimpin ROAS, sedangkan K67X dan K66X hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko hanya masuk angka gabungan.
+- **Produk.** Bandingkan omzet K67X dengan volume Blue Switch. Pesanan besar dapat mengubah peringkat unit secara tajam.
+- **Waktu.** Sabtu pukul 11 merupakan puncak rata-rata pada 29 hari penuh. Ini petunjuk untuk persiapan stok, bukan bukti pengaruh jam iklan.
+
+Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. HPP dan pencairan dana tidak tersedia sehingga hasil tidak mengukur laba bersih. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
