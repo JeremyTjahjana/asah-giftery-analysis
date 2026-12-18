@@ -88,7 +88,7 @@ def langkah(row):
 
 
 def panduan():
-    st.subheader("Bagaimana membagi biaya iklan untuk 31 hari berikutnya?")
+    st.subheader("Bagaimana menentukan biaya iklan yang optimal untuk tiap produk agar laba maksimal dan penjualan meningkat?")
     dana = int(iklan.loc[iklan.perubahan > 0, "perubahan"].sum())
     st.write(f"Uji pengalihan **{rp(dana)}** dari **Bag Charm Custom Nama** ke empat produk. "
              f"Total iklan produk tetap **{rp(iklan.anggaran.sum())}**. Kampanye toko tetap **{rp(a.loc['Toko','biaya'])}**.")
