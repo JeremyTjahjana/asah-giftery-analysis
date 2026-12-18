@@ -38,3 +38,12 @@ Data statis sudah diseleksi dan disamarkan. ID pesanan dan varian berupa nomor l
 - **Waktu.** Sabtu pukul 11 merupakan puncak rata-rata pada 29 hari penuh. Ini petunjuk untuk persiapan stok, bukan bukti pengaruh jam iklan.
 
 Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
+
+## Simulasi laba dan anggaran
+
+Buka **Iklan → Ubah biaya, pajak, dan skenario anggaran**. Isi biaya per produk, pilih skenario, lalu klik **Hitung ulang**. Klik angka laba untuk melihat penerimaan setelah potongan. Klik anggaran untuk melihat nominal perubahan dan alasan. Perubahan disimpan selama sesi dan ikut diunduh dalam CSV. Tidak ada perubahan otomatis ke akun seller.
+
+- Asumsi contoh terhadap GMV langsung adalah platform 10%, pajak efektif 1%, HPP 40%, biaya lain 4% dan biaya tetap Rp0. Ini bukan tarif resmi. Jangan menghitung potongan dua kali.
+- Net adalah simulasi kontribusi penjualan langsung setelah semua biaya yang dimasukkan. Iklan tingkat toko dan penjualan organik terpisah. Laporan ini tidak mengonfirmasi laba bersih aktual.
+- Anggaran uji memakai periode 31 hari. Default menguji kenaikan 10% dengan Direct ROAS tambahan 25% lebih rendah dari historis. Pilih penurunan 0% untuk skenario linear. Uji kenaikan hanya jika kontribusi tambahan positif, laba simulasi positif dan ketiga metrik prioritas mencapai median. Jeda bila GMV langsung setelah biaya variabel belum menutup iklan.
+- Waktu ramai toko dihitung dari 29 hari penuh. Lihat juga kolom Jam ramai di Penjualan produk untuk kombinasi hari dan jam per produk.

@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from analisis import DATA, baca, efektivitas, penjualan, pola, prioritas
+from analisis import DATA, baca, efektivitas, penjualan, pola, prioritas, simulasi, jam_ramai, puncak_produk
 
 
 def rp(x):
@@ -47,7 +47,9 @@ BANTUAN = {
     "GMV langsung": "Nilai penjualan produk yang diiklankan dan dikaitkan Shopee dengan iklannya. Angka ini sudah termasuk dalam GMV iklan.",
     "ROAS": "GMV iklan dibagi biaya iklan. ROAS 5× berarti setiap Rp1 biaya dikaitkan dengan Rp5 penjualan, termasuk produk lain.",
     "Direct ROAS": "GMV langsung dibagi biaya iklan. Gunakan untuk menilai seberapa baik iklan menjual produk itu sendiri.",
-    "Langkah berikutnya": "Klik saran untuk melihat alasannya. Saran membandingkan Direct ROAS, persentase klik yang berkonversi langsung, dan kontribusi dengan median toko.",
+    "Anggaran uji": "Klik nominal untuk alasan dan ambang penjualan. Angka adalah skenario belanja iklan produk selama 31 hari.",
+    "Laba simulasi": "Klik angka untuk melihat pendapatan setelah pajak dan platform, lalu biaya produksi, biaya lain, biaya tetap dan iklan.",
+    "Jam ramai": "Kombinasi hari dan jam dengan pesanan unik terbanyak untuk produk ini selama 29 hari penuh. Klik jika ada beberapa waktu seri.",
     "Kontribusi": "Bagian produk dari seluruh GMV langsung iklan produk. Kampanye tingkat toko dikeluarkan agar tidak terbagi ke produk secara sembarang.",
     "Omzet": "Jumlah subtotal produk setelah diskon produk pada pesanan selesai.",
     "Unit": "Jumlah barang terjual pada pesanan selesai. Satu pesanan dapat berisi beberapa unit.",
@@ -73,47 +75,106 @@ def rasio(nilai, median):
 
 
 def langkah(row):
-    if row.saran == "Uji naikkan anggaran":
-        kelas = "uji"
-        aksi = ("Ketiga ukuran mencapai median. Uji tambahan anggaran kecil pada satu produk. "
-                "Bandingkan periode setara dengan harga dan promo tetap. Lanjutkan jika GMV langsung "
-                "naik dan Direct ROAS tetap memenuhi target toko.")
-    elif row.saran == "Tinjau iklan":
-        kelas = "evaluasi"
-        aksi = ("Direct ROAS dan konversi langsung di bawah median. Tahan kenaikan anggaran. "
-                "Cocokkan foto iklan dengan varian dan harga yang dilihat pembeli. Ubah satu hal lalu cek konversinya.")
+    kelas = {"Naikkan": "uji", "Tetap": "pantau", "Jeda": "evaluasi"}[row.aksi]
+    if row.aksi == "Naikkan":
+        tambahan = row.anggaran - row.biaya
+        minimum = int(tambahan / row.margin) + 1
+        aksi = (f"Tambah {rp(tambahan)} untuk 31 hari. Agar laba bertambah, tambahan penjualan langsung "
+                f"minimal {rp(minimum)}. Dengan ROAS tambahan {desimal(row.tambahan_roas)}×, "
+                f"laba diperkirakan naik {rp(row.delta_net)}. Kembali ke anggaran awal jika target tambahan tidak tercapai.")
+    elif row.aksi == "Jeda":
+        aksi = (f"Turunkan biaya dari {rp(row.biaya)} ke Rp0 untuk iklan produk ini. "
+                "Penjualan langsung setelah biaya variabel belum menutup biaya iklan. "
+                "Skenario jeda menghapus penjualan teratribusi langsung dan mempertahankan biaya tetap. "
+                "Periksa juga kontribusi penjualan produk lain sebelum menjeda.")
+    elif row.net <= 0:
+        aksi = ("Biaya variabel dan iklan tertutup, tetapi biaya tetap menyerap sisanya. "
+                "Periksa alokasi biaya tetap sebelum menambah anggaran.")
+    elif row.tambahan_roas * row.margin <= 1:
+        aksi = "Dalam skenario ini tambahan penjualan belum menutup tambahan biaya iklan."
     else:
-        kelas = "pantau"
-        rendah = [label for key, label in (("direct", "Direct ROAS"), ("cvr", "konversi langsung"),
-                                          ("kontribusi", "kontribusi")) if row[key] < median[key]]
-        aksi = (f"Di bawah median untuk {' dan '.join(rendah)}. Pertahankan anggaran dan bandingkan konversi langsung "
-                "serta Direct ROAS pada periode berikutnya sebelum mengubah biaya.")
-    return f"""<details class="aksi"><summary><span class="{kelas}">{row.saran} ⌄</span></summary>
-    <div>{int(row.langsung)} konversi langsung dari {int(row.klik)} klik ({desimal(row.cvr)}%).
-    {aksi}</div></details>"""
+        aksi = ("Pertahankan biaya selama 31 hari. Di bawah median untuk " + ", ".join(
+            label for key, label in (("direct", "Direct ROAS"), ("cvr", "konversi langsung"),
+                                     ("kontribusi", "kontribusi")) if row[key] < median[key]) + ".")
+    return f"""<details class="aksi"><summary><span class="{kelas}">{row.aksi} · {rp(row.anggaran)} ⌄</span></summary>
+    <div>{aksi}<br>Estimasi laba setelah perubahan <b>{rp(row.net_uji)}</b>.</div></details>"""
 
 
 def panduan():
-    contoh = iklan.loc["K70X"]
-    st.subheader("Iklan mana yang layak mendapat tambahan anggaran?")
-    st.write("**ROAS** menghitung semua penjualan yang dikaitkan dengan iklan. "
-             "**Direct ROAS** hanya menghitung penjualan produk yang diiklankan. "
-             "Pakai angka kedua jika tujuanmu menjual lebih banyak produk itu sendiri.")
-    st.markdown(f"**Contoh · {katalog.loc['K70X', 'nama']}** — Biaya {rp(contoh.biaya)} menghasilkan "
-                f"ROAS **{desimal(contoh.roas)}×**, tetapi Direct ROAS hanya **{desimal(contoh.direct)}×**. "
-                f"Penjualan langsungnya {rp(contoh.gmv_langsung)}. Tinjau penawaran produk sebelum menambah anggaran.")
-    st.html(f"""<div class="acuan"><b class="rendah">Merah</b> di bawah 1× ·
-    <b class="sedang">Kuning</b> mulai 1× hingga di bawah median ·
-    <b class="tinggi">Hijau</b> mencapai median atau lebih<br>
-    Median {len(iklan)} produk tetap sama saat difilter. ROAS {desimal(median.roas)}× ·
-    Direct ROAS {desimal(median.direct)}× · Konversi langsung {desimal(median.cvr)}% ·
-    Kontribusi {desimal(median.kontribusi)}%.</div>""")
-    st.caption("Klik ? untuk arti kolom dan klik saran untuk melihat alasan serta cara mengujinya.")
+    st.subheader("Berapa laba dari penjualan langsung dan berapa anggaran ujinya?")
+    st.write("**Simulasi 31 hari** · Penjualan langsung dan biaya iklan berasal dari Shopee. "
+             "Potongan dan biaya produk memakai asumsi yang bisa diubah. Laba ini hanya untuk penjualan langsung dari iklan produk.")
+    awal = pd.DataFrame({"platform": 10., "pajak": 1., "hpp": 40., "lain": 4., "tetap": 0}, index=iklan.index)
+    with st.expander("Ubah biaya, pajak, dan skenario anggaran"):
+        st.write("Masukkan biaya sebagai persentase efektif dari GMV langsung. Pajak 1% hanyalah contoh simulasi. "
+                 "Gunakan potongan yang belum masuk ke GMV. Biaya lain mencakup kemasan dan komisi. "
+                 "Masukkan alokasi biaya tetap per produk untuk 31 hari dalam rupiah.")
+        awal.insert(0, "nama", katalog.nama)
+        kolom = {k: st.column_config.NumberColumn(v, min_value=0., max_value=100., required=True, step=0.1)
+                 for k, v in zip(["platform", "pajak", "hpp", "lain"], ["Platform %", "Pajak %", "HPP %", "Lain %"])}
+        kolom["nama"] = st.column_config.TextColumn("Produk", width="large")
+        kolom["tetap"] = st.column_config.NumberColumn("Tetap (Rp)", min_value=0, required=True, step=1000)
+        if "biaya_input" not in st.session_state:
+            st.session_state.biaya_input = awal
+        with st.form("biaya"):
+            edit = st.data_editor(st.session_state.biaya_input, disabled=["nama"], hide_index=True,
+                                  column_config=kolom, width="stretch", height=390)
+            naik = st.slider("Besaran kenaikan untuk diuji (%)", 1, 50, st.session_state.get("naik", 10))
+            turun = st.slider("Penurunan ROAS pada tambahan biaya (%)", 0, 100, st.session_state.get("turun", 25),
+                              help="0% berarti hasil linear. 25% berarti setiap tambahan Rp1 menghasilkan 75% dari Direct ROAS historis.")
+            if st.form_submit_button("Hitung ulang"):
+                st.session_state.update(biaya_input=edit, naik=naik, turun=turun)
+    biaya = st.session_state.biaya_input.drop(columns="nama")
+    naik, turun = st.session_state.get("naik", 10), st.session_state.get("turun", 25)
+    try:
+        hasil = simulasi(iklan, biaya, naik, turun)
+    except ValueError as error:
+        st.error(str(error))
+        st.stop()
+    if len(biaya.drop_duplicates()) == 1:
+        v = biaya.iloc[0]
+        asumsi = (f"Platform {v.platform:g}% · Pajak {v.pajak:g}% · HPP {v.hpp:g}% · Lain {v.lain:g}% · "
+                  f"Tetap {rp(v.tetap)} per produk")
+    else:
+        asumsi = "Biaya berbeda per produk. Klik nilai laba untuk melihat rinciannya."
+    st.caption(f"{asumsi} · Uji +{naik}% dengan ROAS tambahan turun {turun}%.")
+    with st.expander("Cara membaca laba dan anggaran uji"):
+        st.write("Penerimaan adalah GMV langsung setelah potongan platform dan pajak. "
+                 "Laba simulasi juga mengurangi HPP, biaya lain, biaya tetap dan biaya iklan. "
+                 "Klik nilai laba atau saran anggaran untuk rincian per produk.")
+        st.write(f"Uji kenaikan jika Direct ROAS, konversi langsung, dan kontribusi mencapai median, "
+                 f"laba positif dan tambahan biaya diperkirakan memberi laba. Jeda bila biaya iklan "
+                 f"melebihi penjualan langsung setelah biaya variabel. Lainnya tetap. "
+                 f"Anggaran mengacu pada pengeluaran 31 hari, bukan batas harian di Shopee. "
+                 f"Data agregat tidak mengukur respons aktual terhadap perubahan anggaran.")
+        st.markdown(f"ROAS mencakup penjualan produk lain. Direct ROAS khusus produk yang diiklankan. "
+                    f"Hijau mulai median (ROAS {desimal(median.roas)}×, Direct ROAS {desimal(median.direct)}×), "
+                    "kuning antara 1× dan median, merah di bawah 1×.")
+    return hasil.drop(columns="saran")
+
+
+def laba(row):
+    kelas = "tinggi" if row.net > 0 else "rendah" if row.net < 0 else "sedang"
+    status = "Untung" if row.net > 0 else "Rugi" if row.net < 0 else "Impas"
+    return f"""<details class="aksi"><summary><b class="{kelas}">{status} · {rp(abs(row.net))} ⌄</b></summary>
+    <div>GMV langsung {rp(row.gmv_langsung)}<br>Platform {row.platform:g}% · Pajak {row.pajak:g}%<br>
+    Penerimaan {rp(row.penerimaan)}<br>HPP {row.hpp:g}% · Lain {row.lain:g}%<br>
+    Biaya tetap {rp(row.tetap)}<br>Iklan {rp(row.biaya)}</div></details>"""
+
+
+def ringkasan_waktu():
+    hari, rata, jam, jumlah, pasangan, pukul, nilai = jam_ramai(p)
+    st.subheader("Jam dan hari apa toko paling ramai?")
+    st.write(f"**{hari}** paling ramai dengan rata-rata **{desimal(rata)} pesanan**. "
+             f"Jika semua hari digabung, **pukul {jam:02d}.00–{jam:02d}.59** memimpin dengan {jumlah} pesanan.")
+    st.markdown(f"Kombinasi teramai adalah **{pasangan} pukul {pukul:02d}.00–{pukul:02d}.59**, "
+                f"rata-rata **{desimal(nilai)} pesanan** per {pasangan}.")
+    st.caption("19 November–17 Desember · Pesanan unik selain batal dan belum bayar, termasuk yang sedang dikirim.")
 
 
 def tabel_produk(frame, ads):
-    kolom = (["Biaya iklan", "GMV langsung", "ROAS", "Direct ROAS", "Langkah berikutnya", "Kontribusi"]
-             if ads else ["Omzet", "Unit", "Pesanan", "Pangsa omzet"])
+    kolom = (["Biaya iklan", "GMV langsung", "ROAS", "Direct ROAS", "Laba simulasi", "Anggaran uji"]
+             if ads else ["Omzet", "Unit", "Pesanan", "Pangsa omzet", "Jam ramai"])
     header = "".join(kepala(s) for s in ["Produk / kode", *kolom])
     rows = []
     for kode, row in frame.iterrows():
@@ -122,12 +183,14 @@ def tabel_produk(frame, ads):
         <details><summary>{escape(item.nama)}</summary>{escape(item.judul)}</details></div></div>"""
         if ads:
             cells = [rp(row.biaya), rp(row.gmv_langsung), rasio(row.roas, median.roas),
-                     rasio(row.direct, median.direct), langkah(row)]
-            persen = row.kontribusi
+                     rasio(row.direct, median.direct), laba(row), langkah(row)]
         else:
             cells = [rp(row.omzet), f"{row.unit:,}".replace(",", "."), str(row.pesanan)]
             persen = row.pangsa
-        cells.append(f'<meter min="0" max="100" value="{persen}"></meter> {desimal(persen)}%')
+            cells.append(f'<meter min="0" max="100" value="{persen}"></meter> {desimal(persen)}%')
+            daftar = row.jam_ramai.split(", ")
+            cells.append(daftar[0] if len(daftar) == 1 else
+                         f"<details><summary>{len(daftar)} waktu seri</summary>{'<br>'.join(daftar)}</details>")
         rows.append("<tr>"+"".join(f"<td>{v}</td>" for v in [nama, *cells])+"</tr>")
     st.html(f"""<div class="daftar" tabindex="0"><table><thead><tr>{header}</tr></thead>
         <tbody>{''.join(rows)}</tbody></table></div>""")
@@ -145,8 +208,22 @@ menu = st.segmented_control("Halaman", ["Iklan", "Penjualan produk", "Waktu peme
                             default="Iklan", selection_mode="single", key="menu", label_visibility="collapsed") or "Iklan"
 ads = menu == "Iklan"
 waktu = menu == "Waktu pemesanan"
+if ads:
+    iklan = panduan()
+else:
+    ringkasan_waktu()
+    if not waktu:
+        puncak = puncak_produk(p)
+        def waktu_produk(grup):
+            if grup.frekuensi.iloc[0] == 1:
+                return "Belum ada pola berulang"
+            return ", ".join(f"{r.hari} {r.jam:02d}.00" for r in grup.itertuples())
+        jual["jam_ramai"] = pd.Series({k: waktu_produk(g) for k, g in puncak.groupby("produk")})
+        jual["jam_ramai"] = jual.jam_ramai.fillna("Di luar periode")
+
 with st.container(horizontal=True, vertical_alignment="center"):
-    st.html('<div class="periode">18 Nov – 18 Des 2026</div>', width="content")
+    if not waktu:
+        st.html('<div class="periode">18 Nov – 18 Des 2026</div>', width="content")
     cari = "" if waktu else st.text_input("Pencarian", placeholder="Cari produk…",
                                         icon=":material/search:", label_visibility="collapsed").strip().casefold()
     if not waktu:
@@ -154,10 +231,10 @@ with st.container(horizontal=True, vertical_alignment="center"):
         daftar = [k for k in hasil.index if cari in f"{k} {katalog.loc[k,'nama']} {katalog.loc[k,'judul']}".casefold()]
         hasil = hasil.loc[daftar]
         if ads:
-            opsi = ["Semua produk", "Uji naikkan anggaran", "Pertahankan", "Tinjau iklan"]
+            opsi = ["Semua produk", "Naikkan", "Tetap", "Jeda"]
             opsi_aktif = st.session_state.get("saran") or opsi[0]
             if opsi_aktif != opsi[0]:
-                hasil = hasil.loc[hasil.saran == opsi_aktif]
+                hasil = hasil.loc[hasil.aksi == opsi_aktif]
         else:
             opsi = ["Omzet", "Unit"]
             hasil = hasil.sort_values((st.session_state.get("urut") or "Omzet").lower(), ascending=False)
@@ -166,9 +243,7 @@ with st.container(horizontal=True, vertical_alignment="center"):
                            "iklan.csv" if ads else "penjualan.csv", "text/csv",
                            icon=":material/download:", type="primary", disabled=hasil.empty)
 
-if ads:
-    panduan()
-else:
+if not ads and not waktu:
     cards = [
         ("Omzet selesai", rp(jual.omzet.sum()), "440 pesanan selesai"),
         ("Biaya iklan", rp(a.biaya.sum()), f"{len(iklan)} produk dan iklan toko"),
@@ -206,8 +281,8 @@ if not waktu:
         grafik(fig, max(210, len(data)*55+55))
 else:
     matriks, n = pola(p)
-    st.subheader("Sabtu pukul 11.00–11.59 paling ramai")
-    st.write(f"Rata-rata 5,5 pesanan pada jam tersebut. Analisis mencakup {n} pesanan unik selama 19 November–17 Desember.")
+    st.subheader("Rata-rata pesanan menurut hari dan jam")
+    st.write(f"Analisis mencakup {n} pesanan unik selama 19 November–17 Desember.")
     fig = px.imshow(matriks, aspect="auto", color_continuous_scale=["#edf6f2", "#59b8a6", "#004e49"],
                     labels={"color":"Pesanan", "x":"Jam pesanan dibuat"})
     fig.update_traces(hovertemplate="%{y} · pukul %{x}:00 · %{z:.2f} pesanan<extra></extra>")
