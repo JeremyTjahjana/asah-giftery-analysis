@@ -175,12 +175,16 @@ if ads:
     median = iklan[["roas", "direct"]].median()
     biaya_total = a.biaya.sum()
     jumlah_selesai = p.loc[p.status == "Selesai", "pesanan"].nunique()
+    omzet = rincian.subtotal.sum()
+    net = rincian.net.sum()
+    bagian = f"{desimal(100 * net / omzet)}% dari omzet" if omzet else "Seluruh produk"
     kartu = [
-        ("Omzet pesanan selesai", rp(rincian.subtotal.sum()), f"{jumlah_selesai} pesanan · sebelum voucher"),
+        ("Omzet pesanan selesai", rp(omzet), f"{jumlah_selesai} pesanan · sebelum voucher"),
         ("Total biaya iklan", rp(biaya_total), "Iklan produk dan kampanye toko"),
         ("GMV iklan", rp(a.gmv.sum()), f"GMV langsung {rp(a.gmv_langsung.sum())}"),
         ("ROAS gabungan", desimal(a.gmv.sum() / biaya_total) + "×",
          f"Direct ROAS {desimal(a.gmv_langsung.sum() / biaya_total)}×"),
+        ("Total net estimasi", rp(net), bagian),
     ]
     st.html('<div class="kpi" aria-label="Ringkasan toko">' + "".join(
         f"<div><small>{label}</small><strong>{nilai}</strong>{detail}</div>"

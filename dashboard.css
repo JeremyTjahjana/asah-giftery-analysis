@@ -56,12 +56,13 @@ meter::-webkit-meter-optimum-value {background:#008461;border-radius:8px}
 .daftar summary:focus-visible {outline:2px solid #008461;outline-offset:2px}
 .harian th:last-child .bantuan div {right:5px;left:auto}
 .harian :is(th,td):first-child {min-width:100px}
-.kpi {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:4px 0}
-.kpi>div {background:white;border:1px solid #dbe6e2;border-radius:12px;box-shadow:0 2px 3px #112a2010;padding:18px 20px;font-size:13px;color:#536676}
-.kpi strong {display:block;color:#122431;font-size:clamp(20px,2vw,30px);margin:5px 0;letter-spacing:-.6px}
-.kpi>div:nth-child(3) strong {color:#008461}
+.kpi {display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:4px 0}
+.kpi>div {background:white;border:1px solid #dbe6e2;border-radius:12px;box-shadow:0 2px 3px #112a2010;padding:18px 14px;font-size:13px;color:#536676}
+.kpi strong {display:block;color:#122431;font-size:clamp(19px,1.8vw,27px);margin:5px 0;letter-spacing:-.6px}
+.kpi>div:last-child strong {color:#008461}
 .kpi small {font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
-@media(max-width:900px) {
+@media(max-width:1020px) {
+ .kpi>div:last-child {grid-column:1/-1}
  .kpi {grid-template-columns:repeat(2,1fr);gap:8px}
  .kpi>div {padding:12px;font-size:12px}
  .kpi strong {font-size:clamp(15px,4.5vw,20px)}
