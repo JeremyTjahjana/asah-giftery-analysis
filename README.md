@@ -1,53 +1,103 @@
-# Analisis Performa Penjualan dan Efektivitas Iklan Shopee pada UMKM Giftery Art#2
+# Analisis Performa Penjualan & Efektivitas Iklan Shopee — UMKM Giftery Art#2
 
-Proyek Data Science Asah dengan data aktual 18 November–18 Desember 2026. Baca [notebook beserta hasilnya](analysis.ipynb) atau buka [dashboard Streamlit](dashboard.py) untuk menjelajahi hasil.
+> **Dasbor Publik (Streamlit):** https://giftery-art-analysis.streamlit.app/  
+> Proyek Data Science Asah dengan **data aktual primer UMKM Giftery Art#2** periode **18 November–18 Desember 2026**. Jelajahi [dashboard interaktif](https://giftery-art-analysis.streamlit.app/) (`dashboard.py`) atau baca analisis lengkapnya di [notebook beserta hasilnya](analysis.ipynb).
 
-## Menjalankan secara lokal
+---
 
-Gunakan Python 3.12–3.14. Pengujian dilakukan dengan Python 3.14.7. Dari direktori proyek jalankan perintah berikut di Linux atau macOS.
+## 1. Masalah UMKM & Peran Data dalam Solusi Tim
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-jupyter notebook analysis.ipynb
-```
+### Masalah UMKM yang Diselesaikan
+**Giftery Art#2** adalah UMKM penjual aksesori *3D-printed* & suvenir custom di Shopee (gantungan kunci, *fidget clicker*, *keycap*, dan *bag charm*). Saat menjalankan iklan Shopee (*Product Ads* dan *Shop GMV Max*) bersamaan dengan diskon produk dan voucher penjual, pemilik toko menghadapi tiga kendala utama:
+1. **ROAS bawaan Shopee belum tentu mencerminkan laba produk yang diiklankan:** Angka ROAS standar ikut memasukkan pembelian produk lain di toko (*cross-selling*). Sebuah produk bisa tampak ber-ROAS tinggi padahal **Direct ROAS**-nya di bawah $1\times$ dan **estimasi laba bersih (net)**-nya negatif setelah dipotong HPP, biaya admin, biaya proses, voucher penjual, dan biaya iklan.
+2. **Keputusan alokasi anggaran iklan masih berdasarkan perkiraan:** Pemilik usaha membutuhkan aturan penyaringan yang jelas untuk memutuskan iklan mana yang layak diuji naikkan anggarannya, dipertahankan, atau dijeda sementara agar biaya iklan tidak terbuang.
+3. **Jadwal stok dan operasional belum selaras dengan jam ramai pembeli:** Tanpa pemetaan hari dan jam pembuatan pesanan yang konsisten (mengeluarkan tanggal batas yang belum penuh 24 jam serta pesanan batal/belum bayar), tim operasional sulit menentukan kapan harus menyiagakan stok dan admin chat untuk pesanan custom.
 
-Di Windows PowerShell, aktifkan lingkungan dengan `.venv\Scripts\Activate.ps1`. Pilih kernel lingkungan tersebut dan jalankan seluruh sel secara berurutan. Untuk dashboard, jalankan perintah berikut dalam terminal dengan lingkungan yang sama.
+### Peran Data dalam Solusi Tim
+- **Data Science (`analysis.ipynb` & `analisis.py`):** Membersihkan dan memvalidasi lima ekspor laporan Seller Centre Shopee, menyamarkan ID lokal tanpa menyimpan data pribadi pembeli, memodelkan estimasi laba bersih (*net*) hingga level produk, serta merumuskan skenario uji realokasi anggaran iklan berbasis median internal.
+- **Dasbor Pemantau Bisnis (`dashboard.py` — Streamlit):** Menyajikan tiga tampilan interaktif (**Iklan**, **Penjualan produk**, **Waktu pemesanan**) dengan pencarian produk, filter rekomendasi (`Semua produk`, `Naikkan`, `Tetap`, `Jeda`), rincian komponen laba per item (*expandable*), grafik perbandingan `ROAS` vs `Direct ROAS`, *heatmap* jam ramai, dan tombol **Unduh CSV** (`iklan.csv` / `penjualan.csv`) untuk tim lain.
+- **Dukungan Data untuk Tim Lain / Tim Gen AI:** Hasil rekomendasi iklan dan ringkasan penjualan dapat diekspor langsung dari tab *Iklan* maupun dibaca dari modul `analisis.py` sebagai konteks faktual tanpa perlu login ke akun Shopee Seller Centre.
 
-```bash
-streamlit run dashboard.py
-```
+---
 
-Setelah instalasi, kedua aplikasi memakai CSV lokal tanpa login Shopee. Salin seluruh folder proyek saat mengumpulkan tugas. Notebook mandiri memerlukan folder dataset. Dashboard juga memerlukan analisis.py dan dashboard.css. Cari produk dengan nama atau kode, lalu klik nama untuk membaca judul lengkap Shopee.
+## 2. Pertanyaan Bisnis yang Dijawab
 
-## Sumber dan cara membaca hasil
+1. **Optimalisasi Biaya Iklan:** Bagaimana menentukan biaya iklan yang optimal untuk tiap produk agar laba maksimal dan penjualan meningkat?
+2. **Pemimpin Penjualan Selesai:** Produk apa yang memimpin jumlah unit terjual dan omzet pada pesanan berstatus `Selesai`?
+3. **Pola Waktu Pemesanan:** Jam dan hari apa toko paling ramai menerima pesanan?
+
+---
+
+## 3. Sumber Data Primer UMKM, Privasi, & Kamus Data (*Data Dictionary*)
+
+Seluruh data pada folder `dataset/` merupakan **data primer aktual UMKM Giftery Art#2** (periode 18 November–18 Desember 2026) dari ekspor Seller Centre yang telah diseleksi dan disamarkan: nomor pesanan dan SKU diganti kode lokal, waktu dipecah menjadi tanggal dan jam, serta seluruh identitas, catatan, dan alamat pembeli dibuang.
 
 | CSV | Isi | Penggunaan |
 |---|---|---|
-| katalog | 21 judul produk dan kode lokal | Nama ringkas untuk tabel, pencarian, grafik dan ekspor |
-| pesanan | 1.045 baris item dari Order All | Omzet dan unit dari pesanan selesai, waktu dari pesanan selain batal dan belum bayar |
-| iklan | 11 baris Shopee Ads selama periode penuh | ROAS, Direct ROAS, prioritas pengujian |
-| kunjungan | 13 jam Product Overview pada 18 Desember | Konteks kunjungan |
-| toko | 3 ringkasan Shop Statistics pada 18 Desember | Perbedaan kategori pesanan |
+| `dataset/katalog.csv` | 21 judul produk dan kode lokal | Nama ringkas unik untuk tabel, pencarian, grafik, dan ekspor |
+| `dataset/pesanan.csv` | 1.045 baris item (`828` pesanan unik) dari *Order All* | Omzet dan unit dari pesanan `Selesai`; waktu pemesanan selain `Batal` & `Belum Bayar` |
+| `dataset/iklan.csv` | 11 baris performa Shopee Ads selama 31 hari penuh | `ROAS`, `Direct ROAS`, konversi langsung, dan prioritas uji anggaran |
+| `dataset/kunjungan.csv` | 13 jam *Product Overview* pada 18 Desember 2026 | Konteks kunjungan per jam (pengunjung, keranjang, pembeli konfirmasi) |
+| `dataset/toko.csv` | 3 ringkasan *Shop Statistics* pada 18 Desember 2026 | Perbedaan kategori pesanan (*Placed Order*, *Confirmed Order*, dll.) |
 
-Data statis sudah diseleksi dan disamarkan. ID pesanan dan varian berupa nomor lokal. Judul produk disingkat dan nama toko menggunakan nama samaran. File asli dan kontak pembeli tidak disertakan. Jaga kerahasiaan data penjualan.
+### Kamus Data Inti
 
-- **Iklan.** Keychain Keyboard Fidget Hadiah memimpin ROAS. Produk ini dan Keychain Keyboard Custom Nama hampir setara pada Direct ROAS. Gunakan filter rekomendasi dan tombol unduh untuk melihat rincian setiap kelompok. Kampanye tingkat toko dialokasikan menurut porsi penjualan setelah voucher penjual.
-- **Produk.** Bandingkan omzet Keychain Keyboard Custom Nama dengan volume Blue Switch. Pesanan besar dapat mengubah peringkat unit secara tajam.
-- **Waktu.** Sabtu pukul 11 merupakan puncak rata-rata pada 29 hari penuh. Ini petunjuk untuk persiapan stok, bukan bukti pengaruh jam iklan.
+#### A. `dataset/pesanan.csv`
+| Kolom | Deskripsi |
+|---|---|
+| `pesanan` | ID pesanan lokal (dapat berulang bila 1 pesanan memuat beberapa variasi/produk) |
+| `status` | Status pesanan Shopee (`Selesai`, `Sedang Dikirim`, `Batal`, `Belum Bayar`) |
+| `tanggal`, `jam` | Tanggal (`YYYY-MM-DD`) dan jam (`0–23`) pesanan dibuat |
+| `produk`, `varian` | Kode produk lokal (dipetakan via `katalog.csv`) dan ID varian lokal |
+| `harga`, `jumlah`, `subtotal` | Harga satuan setelah diskon produk, kuantitas unit, dan nilai baris (`harga * jumlah`) |
+| `harga_awal`, `diskon_penjual` | Harga sebelum diskon produk dan potongan diskon produk dari penjual |
+| `voucher_penjual`, `voucher_shopee` | Nilai voucher penjual (diulang di tiap baris pesanan yang sama) dan voucher Shopee |
+| `retur`, `paket_penjual` | Nilai retur dan paket penjual (terverifikasi `0` pada periode analisis) |
 
-Omzet pesanan selesai dan GMV iklan tidak dapat dijumlahkan. Rekomendasi menggunakan median internal dan perlu diuji sebelum mengubah anggaran.
+#### B. `dataset/iklan.csv` & Output Ekspor Dasbor (`iklan.csv` / `penjualan.csv`)
+| Kolom | Deskripsi |
+|---|---|
+| `produk` / `kode` | Kode produk lokal atau `Toko` untuk kampanye *Shop GMV Max* |
+| `status` | Status kampanye iklan (`Ongoing`, dll.) |
+| `tayangan`, `klik` | Jumlah tayangan dan klik iklan selama 31 hari |
+| `konversi`, `langsung` | Total konversi (termasuk lintas produk) vs konversi langsung produk yang diiklankan |
+| `gmv`, `gmv_langsung` | Total GMV atribusi iklan vs *Direct GMV* (jangan dijumlahkan satu sama lain maupun ke omzet selesai) |
+| `biaya` | Biaya iklan aktual (*Expense*) dalam rupiah |
+| `roas`, `direct`, `cvr` | `gmv / biaya`, `gmv_langsung / biaya`, dan `100 * langsung / klik` |
+| `net` / `anggaran` / `aksi` | Estimasi laba bersih produk, skenario anggaran uji 31 hari, dan rekomendasi (`Naikkan`, `Tetap`, `Jeda`) |
 
-## Dasar net dan pembagian iklan
+---
 
-Gunakan 440 pesanan selesai. Subtotal sudah memuat diskon produk. Voucher penjual Rp667.250 pada 67 pesanan dan biaya proses Rp1.250 per pesanan dibagi proporsional ke item. Voucher Shopee tidak mengurangi pendapatan seller. Biaya iklan toko Rp436.789 dibagi sesuai penjualan setelah voucher, lalu biaya iklan produk dikurangi satu kali. GMV iklan tidak ditambahkan ke omzet. Biaya program atau komisi di luar laporan belum dapat direkonsiliasi.
+## 4. Ringkasan Temuan, Dasar Net, & Keterbatasan Penggunaan
 
-HPP 40% dari subtotal sebelum voucher adalah asumsi pemilik proyek. Admin 9% adalah pendekatan kategori suvenir non-Mall. PPh 22 sebesar 0,5% adalah skenario pemotongan jika berlaku. Estimasi net mengikuti arus penerimaan dan belum membuktikan dana cair aktual. Klik nominal untuk melihat komponen.
+### Ringkasan Temuan
+- **Efektivitas Iklan & Realokasi Anggaran:** Dari total biaya iklan **Rp1.731.491** (`ROAS` gabungan **12,48×**, `Direct ROAS` **10,94×**), **Keychain Keyboard Fidget Hadiah** mencatat ROAS tertinggi (`16,90×`), nyaris setara dengan **Keychain Keyboard Custom Nama** pada `Direct ROAS` (`14,97×` vs `14,98×`). Sebaliknya, **Bag Charm Custom Nama** hanya mencatat `Direct ROAS` **0,35×** (GMV langsung Rp33.637 dari biaya Rp97.146). Skenario uji mengalihkan **Rp97.146** dari Bag Charm ke 4 produk prioritas (batas kenaikan uji 10% per produk) dengan menjaga total anggaran produk tetap.
+- **Pemimpin Penjualan Selesai (`440` pesanan selesai, `2.630` unit, omzet Rp22.109.600):** **Keychain Keyboard Custom Nama** memimpin omzet sebesar **Rp10.292.000** (`46,55%`), sedangkan **Blue Switch** memimpin volume sebesar **2.050 unit** (dipengaruhi 1 pesanan besar berisi 1.000 unit).
+- **Waktu Pemesanan Teramai (`668` pesanan pada 29 hari penuh 19 Nov–17 Des):** **Sabtu** memiliki rata-rata tertinggi (**42,25 pesanan/hari**) dengan puncak pada **Sabtu pukul 11.00–11.59** (`5,50` pesanan). Jika seluruh hari digabung, **pukul 18.00–18.59** mencatat volume terbanyak (`49` pesanan).
 
+### Dasar Perhitungan Net & Keterbatasan
+- Menggunakan **440 pesanan selesai** (`subtotal` sudah memuat diskon produk). Voucher penjual **Rp667.250** pada 67 pesanan dan biaya proses **Rp1.250 per pesanan** dialokasikan proporsional per item (`bagi()`), sedangkan voucher Shopee tidak mengurangi pendapatan seller. Biaya kampanye toko **Rp436.789** dibagi sesuai porsi penjualan setelah voucher, lalu biaya iklan produk dikurangi satu kali. Total **estimasi net** seluruh produk adalah **Rp8.279.995** (`37,45%` dari omzet).
+- **Asumsi & Keterbatasan:** HPP **40%** dari subtotal sebelum voucher merupakan asumsi pemilik proyek; biaya admin **9%** adalah pendekatan kategori suvenir non-Mall; dan PPh 22 **0,5%** adalah skenario pemungutan jika berlaku. Estimasi net mengikuti arus penerimaan dan belum merupakan rekonsiliasi dana cair aktual (`escrow`). Data iklan berupa agregat 31 hari sehingga belum menunjukkan kurva respons harian, dan pesanan Bag Charm yang masih dalam pengiriman perlu dipantau sebelum menjeda permanen.
+
+Referensi aturan potongan:
 - [Syarat layanan Shopee, bagian 19](https://help.shopee.co.id/portal/4/article/71187)
 - [Referensi kategori suvenir](https://risetika.temaninovasi.com/artikel/cara-menghitung-harga-jual-gantungan-kunci)
 - [DJP, pemungutan dan pengecualian PPh 22](https://www.pajak.go.id/id/tentang-pajak/marketplace)
 - [DJP, tanggal pemberlakuan](https://pajak.go.id/id/pengumuman/penundaan-waktu-pemberlakuan-ketentuan-pemungutan-pph-pasal-22-oleh-marketplace)
 
-Distribusi 31 hari menguji jeda saat Direct ROAS di bawah 1× dan net negatif. Dana dipindah ke produk dengan net positif dan tiga metrik minimal median, menurut urutan Direct ROAS dengan batas tambahan 10% per produk. Angka ini batas uji. Data agregat belum menunjukkan titik optimal. Pesanan Bag Charm masih dalam pengiriman, jadi periksa hasil akhirnya dan dampak penjualan lintas produk sebelum menjeda.
+---
+
+## 5. Menjalankan Secara Lokal
+
+Gunakan Python 3.12–3.14 (pengujian dilakukan dengan Python 3.14.7). Dari direktori proyek jalankan:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+- **Menjalankan Notebook:** `jupyter notebook analysis.ipynb` (jalankan seluruh sel berurutan).
+- **Menjalankan Dashboard Streamlit:** `streamlit run dashboard.py`
+
+Kedua aplikasi memakai CSV lokal pada folder `dataset/` tanpa login Shopee. Dashboard memerlukan `analisis.py`, `dashboard.css`, `.streamlit/config.toml`, dan folder `dataset/`.
